@@ -652,6 +652,22 @@ HWC2::Error HWCDisplayBuiltIn::SetColorModeFromClientApi(int32_t color_mode_id) 
   return status;
 }
 
+HWC2::Error HWCDisplayBuiltIn::SetMiColorTransform(const double *matrix) {
+  if (!matrix || !color_mode_) {
+    return HWC2::Error::BadParameter;
+  }
+
+  auto status = color_mode_->SetMiColorTransform(matrix);
+  if (status != HWC2::Error::None) {
+    DLOGE("failed to SetMiColorTransform");
+    return status;
+  }
+
+  callbacks_->Refresh(id_);
+
+  return status;
+}
+
 HWC2::Error HWCDisplayBuiltIn::RestoreColorTransform() {
   auto status = color_mode_->RestoreColorTransform();
   if (status != HWC2::Error::None) {

@@ -233,15 +233,14 @@ HWC2::Error HWCColorModeStc::SetColorTransform(const float *matrix,
     return HWC2::Error::BadParameter;
   }
   auto status = HWC2::Error::None;
-  double color_matrix[kColorTransformMatrixCount] = {0};
-  CopyColorTransformMatrix(matrix, color_matrix);
+  CopyColorTransformMatrix(matrix, sf_color_matrix_);
+  ComposeColorTransformMatrix();
 
-  DisplayError error = display_intf_->SetColorTransform(kColorTransformMatrixCount, color_matrix);
+  DisplayError error = display_intf_->SetColorTransform(kColorTransformMatrixCount, color_matrix_);
   if (error != kErrorNone) {
     DLOGE("Failed to set Color Transform Matrix");
     status = HWC2::Error::Unsupported;
   }
-  CopyColorTransformMatrix(matrix, color_matrix_);
   return status;
 }
 

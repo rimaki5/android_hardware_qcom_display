@@ -82,6 +82,7 @@ public:
       SET_VSYNC_STATE = 50,                    // Enable/disable Vsync
       NOTIFY_TUI_TRANSITION = 51,              // Notify TUI transition prepare/start/stop
       GET_DISPLAY_PORT_ID = 52,                        // Get the port id for a given display
+      SET_MI_COLOR_TRANSFORM = 54,             // Set Xiaomi DisplayFeature PCC color transform
       COMMAND_LIST_END = 400,
     };
 

@@ -110,6 +110,7 @@ class HWCColorMode {
   HWC2::Error SetColorModeById(int32_t color_mode_id);
   HWC2::Error SetColorModeFromClientApi(std::string mode_string);
   virtual HWC2::Error SetColorTransform(const float *matrix, android_color_transform_t hint);
+  virtual HWC2::Error SetMiColorTransform(const double *matrix);
   virtual HWC2::Error RestoreColorTransform();
   virtual ColorMode GetCurrentColorMode() { return current_color_mode_; }
   virtual HWC2::Error ApplyCurrentColorModeWithRenderIntent(bool hdr_present);
@@ -134,10 +135,20 @@ class HWCColorMode {
   RenderIntent current_render_intent_ = RenderIntent::COLORIMETRIC;
   DynamicRangeType curr_dynamic_range_ = kSdrType;
 
+  void ComposeColorTransformMatrix();
+
   double color_matrix_[kColorTransformMatrixCount] = { 1.0, 0.0, 0.0, 0.0, \
                                                        0.0, 1.0, 0.0, 0.0, \
                                                        0.0, 0.0, 1.0, 0.0, \
                                                        0.0, 0.0, 0.0, 1.0 };
+  double mi_color_matrix_[kColorTransformMatrixCount] = { 1.0, 0.0, 0.0, 0.0, \
+                                                          0.0, 1.0, 0.0, 0.0, \
+                                                          0.0, 0.0, 1.0, 0.0, \
+                                                          0.0, 0.0, 0.0, 1.0 };
+  double sf_color_matrix_[kColorTransformMatrixCount] = { 1.0, 0.0, 0.0, 0.0, \
+                                                          0.0, 1.0, 0.0, 0.0, \
+                                                          0.0, 0.0, 1.0, 0.0, \
+                                                          0.0, 0.0, 0.0, 1.0 };
 
  private:
   void PopulateColorModes();
@@ -335,6 +346,9 @@ class HWCDisplay : public DisplayEventHandler {
     return HWC2::Error::Unsupported;
   }
   virtual HWC2::Error SetColorTransform(const float *matrix, android_color_transform_t hint) {
+    return HWC2::Error::Unsupported;
+  }
+  virtual HWC2::Error SetMiColorTransform(const double *matrix) {
     return HWC2::Error::Unsupported;
   }
   virtual HWC2::Error HandleColorModeTransform(android_color_mode_t mode,

@@ -323,19 +323,51 @@ HWC2::Error HWCColorMode::RestoreColorTransform() {
   return HWC2::Error::None;
 }
 
+void HWCColorMode::ComposeColorTransformMatrix() {
+  for (uint32_t i = 0; i < 4; i++) {
+    for (uint32_t j = 0; j < 4; j++) {
+      color_matrix_[i * 4 + j] =
+          sf_color_matrix_[i * 4 + 0] * mi_color_matrix_[0 * 4 + j] +
+          sf_color_matrix_[i * 4 + 1] * mi_color_matrix_[1 * 4 + j] +
+          sf_color_matrix_[i * 4 + 2] * mi_color_matrix_[2 * 4 + j] +
+          sf_color_matrix_[i * 4 + 3] * mi_color_matrix_[3 * 4 + j];
+    }
+  }
+}
+
+HWC2::Error HWCColorMode::SetMiColorTransform(const double *matrix) {
+  DTRACE_SCOPED();
+  if (!matrix) {
+    return HWC2::Error::BadParameter;
+  }
+
+  for (uint32_t i = 0; i < 4; i++) {
+    for (uint32_t j = 0; j < 4; j++) {
+      mi_color_matrix_[j * 4 + i] = matrix[i * 4 + j];
+    }
+  }
+  ComposeColorTransformMatrix();
+
+  DisplayError error = display_intf_->SetColorTransform(kColorTransformMatrixCount, color_matrix_);
+  if (error != kErrorNone) {
+    DLOGE("Failed to set Color Transform Matrix");
+    return HWC2::Error::Unsupported;
+  }
+  return HWC2::Error::None;
+}
+
 HWC2::Error HWCColorMode::SetColorTransform(const float *matrix,
                                             android_color_transform_t /*hint*/) {
   DTRACE_SCOPED();
   auto status = HWC2::Error::None;
-  double color_matrix[kColorTransformMatrixCount] = {0};
-  CopyColorTransformMatrix(matrix, color_matrix);
+  CopyColorTransformMatrix(matrix, sf_color_matrix_);
+  ComposeColorTransformMatrix();
 
-  DisplayError error = display_intf_->SetColorTransform(kColorTransformMatrixCount, color_matrix);
+  DisplayError error = display_intf_->SetColorTransform(kColorTransformMatrixCount, color_matrix_);
   if (error != kErrorNone) {
     DLOGE("Failed to set Color Transform Matrix");
     status = HWC2::Error::Unsupported;
   }
-  CopyColorTransformMatrix(matrix, color_matrix_);
   return status;
 }
 

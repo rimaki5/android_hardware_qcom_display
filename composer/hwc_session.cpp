@@ -1802,6 +1802,14 @@ android::status_t HWCSession::notifyCallback(uint32_t command, const android::Pa
     }
     break;
 
+    case qService::IQService::SET_MI_COLOR_TRANSFORM:
+      if (!input_parcel) {
+        DLOGE("QService command = %d: input_parcel needed.", command);
+        break;
+      }
+      status = SetMiColorTransform(input_parcel);
+      break;
+
     default:
       DLOGW("QService command = %d is not supported.", command);
       break;
@@ -2126,6 +2134,20 @@ android::status_t HWCSession::SetColorModeById(const android::Parcel *input_parc
 
   auto err = CallDisplayFunction(static_cast<hwc2_display_t>(disp_idx),
                                  &HWCDisplay::SetColorModeById, mode);
+  if (err != HWC2_ERROR_NONE)
+    return -EINVAL;
+
+  return 0;
+}
+
+android::status_t HWCSession::SetMiColorTransform(const android::Parcel *input_parcel) {
+  double color_matrix[16] = {0};
+  for (uint32_t i = 0; i < 16; i++) {
+    color_matrix[i] = input_parcel->readDouble();
+  }
+
+  auto err = CallDisplayFunction(HWC_DISPLAY_PRIMARY, &HWCDisplay::SetMiColorTransform,
+                                 static_cast<const double *>(color_matrix));
   if (err != HWC2_ERROR_NONE)
     return -EINVAL;
 
